@@ -1,0 +1,19 @@
+# Compiled binaries & object files
+*.exe
+*.o
+*.obj
+*.out
+kentingan_days
+
+# Runtime save & temp files
+*.dat
+*.tmp
+
+# Python test caches
+__pycache__/
+*.pyc
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db

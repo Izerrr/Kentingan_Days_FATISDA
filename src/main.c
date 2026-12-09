@@ -126,6 +126,9 @@ int main(int argc, char *argv[]) {
     int pilihan, modePil;
     FILE *cekSave;
 
+    /* Pastikan stdout tidak tertahan buffer saat dijalankan via pipe / WebView bridge */
+    setvbuf(stdout, NULL, _IONBF, 0);
+
     if (argc > 1 && strcmp(argv[1], "--plain") == 0) {
         setColorEnabled(0);
     }

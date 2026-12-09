@@ -10,7 +10,7 @@ static void tampilkanSplashScreen(void) {
     printf("  | . \\ | |___| |\\  | | |  | || |\\  | |_| |/ ___ \\| |\\  | | |_| |___) |\n");
     printf("  |_|\\_\\|_____|_| \\_| |_| |___|_| \\_|\\____/_/   \\_\\_| \\_| |____/|____/ \n");
     printf("%s", clr(ANSI_RESET));
-    printf("   %sTHE FATISDA CHRONICLES  —  S1 Informatika UNS (SOURCE 26)%s\n",
+    printf("   %sTHE FATISDA CHRONICLES  -  S1 Informatika UNS%s\n",
            clr(ANSI_YELLOW), clr(ANSI_RESET));
     cetakGaris('*', 74);
 }
@@ -40,6 +40,85 @@ static void tampilkanHUD(const GameState *gs) {
     cetakGaris('=', 74);
 }
 
+static void menuPetaKentingan(GameState *gs) {
+    int pil;
+    do {
+        const char *stKampus = isKampusBuka(gs) ? "[BUKA]" : "[KULIAH TUTUP / SIAKAD BUKA]";
+        const char *stPerpus;
+        if (!isPerpusBuka(gs)) {
+            stPerpus = "[TUTUP]";
+        } else if (gs->player.hari % 7 == 6) {
+            stPerpus = "[BUKA TERBATAS - SABTU PAGI]";
+        } else {
+            stPerpus = "[BUKA]";
+        }
+
+        printf("\n");
+        cetakGaris('-', 74);
+        printf("  %sPETA KENTINGAN & KOTA SOLO%s (%s - %s)\n",
+               clr(ANSI_BCYAN), clr(ANSI_RESET),
+               namaHari(gs->player.hari), namaSlot(gs->player.slot));
+        cetakGaris('-', 74);
+        printf("  -- Zona Kampus UNS --\n");
+        printf("   1. Perkuliahan FATISDA (FMIPA B Lt.4 / Pasca / UPT TIK)  %s\n", stKampus);
+        printf("   2. Perpustakaan Pusat UNS                                %s\n", stPerpus);
+        printf("   3. Klinik Pratama UNS                                    [BUKA 24 JAM]\n");
+        printf("\n  -- Zona Kota Solo & Kost --\n");
+        printf("   4. Minimarket Ngoresan (Belanja & Part-Time)             [BUKA]\n");
+        printf("   5. Velvet Cinema Solo Paragon (Bioskop)                  [BUKA]\n");
+        printf("   6. Kost Jebres (Musik, Belajar & Tidur)                  [SELALU BUKA]\n");
+        printf("   7. Tas Pemain & Gudang Logistik                          [BUKA]\n");
+        printf("   8. Cognitive Palace / Arcade (Mini-Game)                 [BUKA]\n");
+        printf("   0. Kembali ke Menu Utama\n");
+        pil = bacaInt("  Pilih lokasi (0-8): ", 0, 8);
+
+        switch (pil) {
+            case 1: menuUniversitas(gs); break;
+            case 2: menuPerpustakaan(gs); break;
+            case 3: menuKlinik(gs); break;
+            case 4: menuMinimarket(gs); break;
+            case 5: menuBioskop(gs); break;
+            case 6: menuKamarKost(gs); break;
+            case 7: menuTasDanGudang(gs); break;
+            case 8: menuArcade(gs); break;
+            case 0: break;
+        }
+        if (pil != 0 && gs->mode == MODE_CAMPAIGN) {
+            /* Kembalikan ke Menu Utama setelah beraktivitas di Campaign agar HUD waktu terlihat */
+            break;
+        }
+    } while (pil != 0);
+}
+
+static void menuAksiCepat(GameState *gs) {
+    int pil;
+    printf("\n--- [AKSI CEPAT] ---\n");
+    printf("  1. Belajar Mandiri di Kost (+Knowledge, -10 SP, +1 Slot)\n");
+    printf("  2. Belajar Kelompok Bersama Teman (+Knowledge, +Confidant, -10 SP, +1 Slot)\n");
+    printf("  3. Buka Tas Pemain & Gudang Logistik\n");
+    printf("  4. Tidur / Istirahat di Kost (+HP/SP Penuh, Lanjut Hari Berikutnya)\n");
+    printf("  0. Kembali ke Menu Utama\n");
+    pil = bacaInt("  Pilih aksi cepat (0-4): ", 0, 4);
+
+    switch (pil) {
+        case 1: belajarMandiriDiKost(gs); break;
+        case 2: belajarKelompokTeman(gs); break;
+        case 3: menuTasDanGudang(gs); break;
+        case 4:
+            gs->player.hp = gs->player.maxHp;
+            gs->player.sp = gs->player.maxSp;
+            gs->player.hari++;
+            gs->player.slot = SLOT_PAGI;
+            gs->player.cuaca = (Cuaca)((gs->player.hari * 3 + 1) % 3);
+            updateCanonPhase(gs);
+            cetakDialogVN("Narator", "Kost Jebres",
+                          "Kamu beristirahat dengan nyenyak. Pagi baru di Kentingan dimulai!");
+            cekEndingCampaign(gs);
+            break;
+        case 0: break;
+    }
+}
+
 int main(int argc, char *argv[]) {
     GameState gs;
     char namaInput[MAX_STR];
@@ -67,8 +146,8 @@ int main(int argc, char *argv[]) {
             }
         } else {
             printf("  Pilih Mode Permainan:\n");
-            printf("  1. Campaign Mode (Alur Story & Canon Events SOURCE 26 - Terpandu)\n");
-            printf("  2. Freeplay Mode (Mode Penilaian Asisten - Semua 8 Lokasi Terbuka)\n");
+            printf("  1. Campaign Mode (Alur Cerita Terpandu - 14 Hari)\n");
+            printf("  2. Freeplay Mode (Mode Penilaian Asisten - Semua Lokasi Terbuka)\n");
             modePil = bacaInt("  Pilih Mode (1-2): ", 1, 2);
             bacaString("  Masukkan Nama Mahasiswa: ", namaInput, MAX_STR);
             bacaString("  Masukkan NIM (contoh 21114012610126): ", nimInput, MAX_STR);
@@ -76,8 +155,8 @@ int main(int argc, char *argv[]) {
         }
     } else {
         printf("  Pilih Mode Permainan:\n");
-        printf("  1. Campaign Mode (Alur Story & Canon Events SOURCE 26 - Terpandu)\n");
-        printf("  2. Freeplay Mode (Mode Penilaian Asisten - Semua 8 Lokasi Terbuka)\n");
+        printf("  1. Campaign Mode (Alur Cerita Terpandu - 14 Hari)\n");
+        printf("  2. Freeplay Mode (Mode Penilaian Asisten - Semua Lokasi Terbuka)\n");
         modePil = bacaInt("  Pilih Mode (1-2): ", 1, 2);
         bacaString("  Masukkan Nama Mahasiswa: ", namaInput, MAX_STR);
         bacaString("  Masukkan NIM (contoh 21114012610126): ", nimInput, MAX_STR);
@@ -91,34 +170,22 @@ int main(int argc, char *argv[]) {
     do {
         cekEndingCampaign(&gs);
         tampilkanHUD(&gs);
-        printf("  [PETA KENTINGAN & MENU UTAMA]\n");
-        printf("   1. Perkuliahan FATISDA (FMIPA B Lt.4 / Pascasarjana / UPT TIK) [Tema 3]\n");
-        printf("   2. Perpustakaan Pusat UNS (Katalog SLL & Riwayat DLL)           [Tema 1]\n");
-        printf("   3. Minimarket Ngoresan (Kasir SLL, Rekap 2D & Part-Time)        [Tema 2]\n");
-        printf("   4. Klinik Pratama UNS (Antrean Prioritas & Rotasi Dokter CLL)   [Tema 4]\n");
-        printf("   5. Velvet Cinema Solo Paragon (Denah Kursi 2D & Rekursi)        [Tema 5]\n");
-        printf("   6. Kost Jebres & Musik (Playlist Circular DLL & Tidur)          [Tema 6]\n");
-        printf("   7. Tas Pemain & Gudang Logistik (Nested Struct & Hadiah)        [Tema 7]\n");
-        printf("   8. Cognitive Palace / Arcade (Minesweeper Undo DLL & TicTacToe) [Tema 8]\n");
-        printf("   9. Jalankan Canon Event Berikutnya (Story Arc SOURCE 26)\n");
-        printf("  10. Panduan Cepat & Peta 11 Materi Praktikum (Inspeksi Asisten)\n");
-        printf("  11. Simpan Progress (Save Game Atomik)\n");
-        printf("  12. Pengaturan (Toggle Warna ANSI / Ganti Mode Campaign-Freeplay)\n");
+        printf("  [MENU UTAMA]\n");
+        printf("   1. Peta Kentingan & Kota Solo (Jelajahi 8 Lokasi)\n");
+        printf("   2. Aksi Cepat (Belajar Mandiri / Belajar Kelompok / Tas / Tidur)\n");
+        printf("   3. Event Cerita & Objektif (Canon Event Berikutnya)\n");
+        printf("   4. Panduan Cepat & Peta 11 Materi Praktikum\n");
+        printf("   5. Simpan Progress (Save Game Atomik)\n");
+        printf("   6. Pengaturan (Toggle Warna ANSI / Ganti Mode)\n");
         printf("   0. Keluar Program\n");
-        pilihan = bacaInt("  Pilih menu (0-12): ", 0, 12);
+        pilihan = bacaInt("  Pilih menu (0-6): ", 0, 6);
 
         switch (pilihan) {
-            case 1: menuUniversitas(&gs); break;
-            case 2: menuPerpustakaan(&gs); break;
-            case 3: menuMinimarket(&gs); break;
-            case 4: menuKlinik(&gs); break;
-            case 5: menuBioskop(&gs); break;
-            case 6: menuKamarKost(&gs); break;
-            case 7: menuTasDanGudang(&gs); break;
-            case 8: menuArcade(&gs); break;
-            case 9: jalankanCanonEventBerikutnya(&gs); break;
-            case 10: tampilkanPanduanDanPetaMateri(&gs); break;
-            case 11:
+            case 1: menuPetaKentingan(&gs); break;
+            case 2: menuAksiCepat(&gs); break;
+            case 3: jalankanCanonEventBerikutnya(&gs); break;
+            case 4: tampilkanPanduanDanPetaMateri(&gs); break;
+            case 5:
                 if (simpanData(&gs, SAVE_FILE)) {
                     printf("  %s[OK] Progress tersimpan secara atomik ke '%s'.%s\n",
                            clr(ANSI_GREEN), SAVE_FILE, clr(ANSI_RESET));
@@ -126,7 +193,7 @@ int main(int argc, char *argv[]) {
                     printf("  %s[!] Gagal menyimpan data.%s\n", clr(ANSI_RED), clr(ANSI_RESET));
                 }
                 break;
-            case 12: {
+            case 6: {
                 int setPil;
                 do {
                     printf("\n--- [PENGATURAN SISTEM] ---\n");
@@ -149,7 +216,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 0:
-                cetakDialogVN("Narator", "CODE, COMPILE, CONQUER",
+                cetakDialogVN("Narator", "Kentingan Days",
                               "Terima kasih telah bermain Kentingan Days: The FATISDA Chronicles!");
                 break;
         }

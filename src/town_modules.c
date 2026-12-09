@@ -149,6 +149,7 @@ void menuMinimarket(GameState *gs) {
                         }
                         printf("  [OK] Kembalian: Rp%d | Sisa Saldo: Rp%d. Item masuk ke Tas!\n",
                                kembalian, gs->player.yen);
+                        majuWaktu(&gs->player);
                     } else {
                         /* Kembalikan stok jika saldo kurang */
                         const CartNode *it = cart;
@@ -166,7 +167,8 @@ void menuMinimarket(GameState *gs) {
                 gs->player.yen += 30000;
                 gs->player.stats[STAT_PROFICIENCY] += 3;
                 majuWaktu(&gs->player);
-                printf("  [OK] Shift kasir selesai! +Rp30000, Proficiency +3.\n");
+                printf("  [OK] Shift kasir selesai! +Rp30000, Proficiency +3. Waktu maju 1 slot.\n");
+                if (gs->mode == MODE_CAMPAIGN) return;
                 break;
             case 4: {
                 int h = (gs->player.hari - 1) % MAX_HARI_REKAP;
@@ -351,7 +353,8 @@ void menuBioskop(GameState *gs) {
                             printf("  [BOND] Menonton bersama meningkatkan Confidant Rank!\n");
                         }
                         majuWaktu(&gs->player);
-                        printf("  [OK] Kursi %c%d dipesan (Rp%d). Charm +4!\n", 'A' + r, c + 1, harga);
+                        printf("  [OK] Kursi %c%d dipesan (Rp%d). Charm +4! Waktu maju 1 slot.\n", 'A' + r, c + 1, harga);
+                        if (gs->mode == MODE_CAMPAIGN) return;
                     }
                 }
                 break;
@@ -453,6 +456,51 @@ static void hapusLagu(GameState *gs, int id) {
     printf("  [!] Lagu ID %d tidak ditemukan.\n", id);
 }
 
+void belajarMandiriDiKost(GameState *gs) {
+    if (gs->mode == MODE_CAMPAIGN && gs->player.sp < 10) {
+        printf("  [!] SP tidak cukup (butuh 10 SP). Istirahat / Tidur dulu di Kost!\n");
+        return;
+    }
+    if (gs->mode == MODE_CAMPAIGN) gs->player.sp -= 10;
+    gs->player.stats[STAT_KNOWLEDGE] += 3;
+    gs->player.stats[STAT_PROFICIENCY] += 2;
+    gs->nilaiMhs[0][0] = (gs->nilaiMhs[0][0] + 1.5 > 100.0) ? 100.0 : gs->nilaiMhs[0][0] + 1.5;
+    majuWaktu(&gs->player);
+    cetakDialogVN("Narator", "Belajar Mandiri di Kost Jebres",
+                  "Kamu mengulas catatan Konsep Pemrograman & Kalkulus sambil menyeduh kopi.");
+    printf("  [OK] Knowledge +3, Proficiency +2! Waktu maju ke: %s (%s).\n",
+           namaHari(gs->player.hari), namaSlot(gs->player.slot));
+}
+
+void belajarKelompokTeman(GameState *gs) {
+    int teman;
+    if (gs->mode == MODE_CAMPAIGN && gs->player.sp < 10) {
+        printf("  [!] SP tidak cukup (butuh 10 SP). Istirahat dulu di Kost!\n");
+        return;
+    }
+    printf("  Pilih teman belajar kelompok (Tersedia kapan saja termasuk Sabtu/Minggu):\n");
+    printf("  1. Nadia Putri (Bahasan: Konsep Pemrograman & Statistika)\n");
+    printf("  2. Raka Mahendra (Bahasan: Sistem Digital & Kalkulus)\n");
+    teman = bacaInt("  Pilih teman (1-2): ", 1, 2);
+
+    if (gs->mode == MODE_CAMPAIGN) gs->player.sp -= 10;
+    gs->player.stats[STAT_KNOWLEDGE] += 4;
+    gs->player.stats[STAT_CHARM] += 2;
+    if (teman == 1) {
+        gs->player.confidantRank[1]++;
+        gs->nilaiMhs[0][2] = (gs->nilaiMhs[0][2] + 2.0 > 100.0) ? 100.0 : gs->nilaiMhs[0][2] + 2.0;
+        cetakDialogVN("Nadia Putri", "Belajar Kelompok",
+                      "Diskusi bareng bikin materi Statistika & C jauh lebih gampang dipahami!");
+    } else {
+        gs->player.confidantRank[0]++;
+        gs->nilaiMhs[0][1] = (gs->nilaiMhs[0][1] + 2.0 > 100.0) ? 100.0 : gs->nilaiMhs[0][1] + 2.0;
+        cetakDialogVN("Raka Mahendra", "Belajar Kelompok",
+                      "Mantap! Pemahamanmu tentang Sistem Digital dan pointer makin tajam.");
+    }
+    majuWaktu(&gs->player);
+    printf("  [OK] Knowledge +4, Charm +2, Confidant Rank naik! Waktu maju 1 slot.\n");
+}
+
 void menuKamarKost(GameState *gs) {
     int pilihan;
     do {
@@ -460,13 +508,13 @@ void menuKamarKost(GameState *gs) {
         if (gs->laguAktif != NULL) {
             printf("  Now Playing: \"%s\" - %s\n", gs->laguAktif->judul, gs->laguAktif->artis);
         }
-        printf("1. Tampilkan Playlist & Total Durasi (Rekursif)\n");
-        printf("2. Next Lagu  |  3. Previous Lagu  |  4. Shuffle Lagu\n");
-        printf("5. Tambah Lagu  |  6. Hapus Lagu  |  7. Cari Lagu\n");
-        printf("8. Urutkan Playlist (Judul / Durasi)  |  9. Toggle Repeat All\n");
-        printf("10. Istirahat / Tidur (+HP & SP Penuh, Lanjut Hari Berikutnya)\n");
-        printf("0. Kembali ke Peta Kentingan\n");
-        pilihan = bacaInt("Pilih aksi (0-10): ", 0, 10);
+        printf("  [Musik]   1. Playlist & Durasi (Rekursif) | 2. Next | 3. Prev | 4. Shuffle\n");
+        printf("            5. Tambah | 6. Hapus | 7. Cari | 8. Sort | 9. Repeat All\n");
+        printf("  [Kost]   10. Tidur (+HP/SP Penuh, Ganti Hari)\n");
+        printf("           11. Belajar Mandiri (+Knowledge, +1 Slot)\n");
+        printf("           12. Belajar Kelompok Bersama Teman (+Knowledge, +Bond, +1 Slot)\n");
+        printf("  0. Kembali ke Peta Kentingan\n");
+        pilihan = bacaInt("Pilih aksi (0-12): ", 0, 12);
 
         switch (pilihan) {
             case 1: tampilkanPlaylist(gs); break;
@@ -541,6 +589,14 @@ void menuKamarKost(GameState *gs) {
                 cetakDialogVN("Narator", "Kost Jebres",
                               "Kamu tidur nyenyak ditemani musik. Pagi baru di Kentingan dimulai!");
                 cekEndingCampaign(gs);
+                break;
+            case 11:
+                belajarMandiriDiKost(gs);
+                if (gs->mode == MODE_CAMPAIGN) return;
+                break;
+            case 12:
+                belajarKelompokTeman(gs);
+                if (gs->mode == MODE_CAMPAIGN) return;
                 break;
             case 0: break;
         }
@@ -764,8 +820,16 @@ void menuArcade(GameState *gs) {
         pilihan = bacaInt("Pilih aksi (0-3): ", 0, 3);
 
         switch (pilihan) {
-            case 1: mainShadowSweep(gs); break;
-            case 2: mainTicTacToe(gs); break;
+            case 1:
+                mainShadowSweep(gs);
+                majuWaktu(&gs->player);
+                if (gs->mode == MODE_CAMPAIGN) return;
+                break;
+            case 2:
+                mainTicTacToe(gs);
+                majuWaktu(&gs->player);
+                if (gs->mode == MODE_CAMPAIGN) return;
+                break;
             case 3: {
                 const SkorNode *curr = gs->leaderboardHead;
                 int rank = 1;

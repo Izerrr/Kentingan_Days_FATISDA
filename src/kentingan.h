@@ -294,6 +294,9 @@ const char *namaFaseCanon(CanonPhase ph);
 const char *konversiHurufNilai(double nilai);
 double bobotNilai(const char *huruf);
 void majuWaktu(Player *p);
+int isAkhirPekan(int hari);
+int isKampusBuka(const GameState *gs);
+int isPerpusBuka(const GameState *gs);
 
 /* =========================================================================
  * PROTOTIPE FUNGSI: storage.c
@@ -339,6 +342,8 @@ void menuMinimarket(GameState *gs);
 void menuTasDanGudang(GameState *gs);
 void menuBioskop(GameState *gs);
 void menuKamarKost(GameState *gs);
+void belajarMandiriDiKost(GameState *gs);
+void belajarKelompokTeman(GameState *gs);
 void menuArcade(GameState *gs);
 
 int hitungTotalKeranjangRekursif(const CartNode *node);

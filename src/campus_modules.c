@@ -75,7 +75,7 @@ static void tampilkanKHSdanRanking(const GameState *gs) {
     }
 }
 
-static void ikutiKuliahGedung(GameState *gs) {
+static int ikutiKuliahGedung(GameState *gs) {
     static const char *gedungNama[3] = {
         "Gedung B FMIPA Lt. 4 (Ruang Kuliah FATISDA)",
         "Sekolah Pascasarjana UNS (Kuliah Teori)",
@@ -83,9 +83,22 @@ static void ikutiKuliahGedung(GameState *gs) {
     };
     int lok, jawab;
 
+    if (!isKampusBuka(gs)) {
+        printf("\n  %s[KAMPUS TUTUP]%s Gedung B FMIPA Lt.4, Pascasarjana, dan UPT TIK sedang TUTUP\n",
+               clr(ANSI_YELLOW), clr(ANSI_RESET));
+        printf("  (Jadwal Kuliah: Senin-Jumat Pagi & Sore; Akhir Pekan & Malam Tutup).\n");
+        if (gs->mode == MODE_CAMPAIGN) {
+            printf("  Tips: Gunakan Aksi Cepat atau Kost Jebres untuk Belajar Mandiri / Belajar Kelompok!\n");
+            return 0;
+        }
+        if (bacaInt("  [Mode Asisten] Tetap simulasikan kuliah? (1=Ya, 0=Batal): ", 0, 1) == 0) {
+            return 0;
+        }
+    }
+
     if (gs->mode == MODE_CAMPAIGN && gs->player.sp < 10) {
         printf("  [!] SP tidak cukup (butuh 10 SP). Minum kopi di Tas atau istirahat di Kost!\n");
-        return;
+        return 0;
     }
 
     printf("\nPilih Lokasi Perkuliahan FATISDA:\n");
@@ -141,12 +154,15 @@ static void ikutiKuliahGedung(GameState *gs) {
         gs->player.sp -= 10;
     }
     majuWaktu(&gs->player);
+    printf("  [WAKTU] Aktivitas kuliah selesai. Slot waktu bergeser ke: %s (%s).\n",
+           namaHari(gs->player.hari), namaSlot(gs->player.slot));
+    return 1;
 }
 
 void menuUniversitas(GameState *gs) {
     int pilihan;
-    cetakDialogVN("Nadia Putri", "Priestess - SOURCE 26",
-                  "Jadwal kuliah kita tersebar di Gedung B FMIPA Lt. 4, Pascasarjana, dan UPT TIK. Mau ngapain?");
+    cetakDialogVN("Nadia Putri", "Priestess - Informatika 2026",
+                  "Portal SIAKAD buka 24 jam, namun kuliah tatap muka hanya Senin-Jumat (Pagi/Sore).");
 
     do {
         printf("\n--- [LOKASI: PERKULIAHAN S1 INFORMATIKA FATISDA UNS] ---\n");
@@ -202,7 +218,9 @@ void menuUniversitas(GameState *gs) {
                 }
                 break;
             case 5:
-                ikutiKuliahGedung(gs);
+                if (ikutiKuliahGedung(gs) && gs->mode == MODE_CAMPAIGN) {
+                    return; /* 1 slot = 1 kegiatan utama */
+                }
                 break;
             case 6: {
                 char key[MAX_STR];
@@ -308,8 +326,21 @@ static void telusuriRiwayatDLL(const GameState *gs) {
 
 void menuPerpustakaan(GameState *gs) {
     int pilihan;
+    if (!isPerpusBuka(gs)) {
+        printf("\n  %s[PERPUSTAKAAN TUTUP]%s Jam buka: Senin-Jumat (Pagi & Sore), Sabtu (Pagi saja), Minggu Tutup.\n",
+               clr(ANSI_YELLOW), clr(ANSI_RESET));
+        if (gs->mode == MODE_CAMPAIGN) {
+            printf("  Tips: Untuk belajar di luar jam Perpus, pilih Belajar Mandiri/Kelompok di Aksi Cepat atau Kost!\n");
+            return;
+        }
+        if (bacaInt("  [Mode Asisten] Tetap masuk Perpustakaan? (1=Ya, 0=Kembali): ", 0, 1) == 0) {
+            return;
+        }
+    }
     cetakDialogVN("Petugas Perpus Pusat UNS", "Knowledge Sanctuary",
-                  "Selamat datang di Perpustakaan Pusat Kentingan. Silakan cari referensi atau baca buku.");
+                  (gs->player.hari % 7 == 6)
+                  ? "Selamat datang di layanan terbatas Sabtu Pagi Perpus Pusat UNS!"
+                  : "Selamat datang di Perpustakaan Pusat Kentingan. Silakan cari referensi atau baca buku.");
 
     do {
         printf("\n--- [LOKASI: PERPUSTAKAAN PUSAT UNS] ---\n");
@@ -355,7 +386,10 @@ void menuPerpustakaan(GameState *gs) {
                     b->stok--;
                     tambahRiwayatNode(gs, b->id, b->judul, gs->player.hari, 0, 0);
                     gs->player.stats[STAT_KNOWLEDGE] += 2;
-                    printf("  [OK] Meminjam '%s' (Hari ke-%d, batas 3 hari).\n", b->judul, gs->player.hari);
+                    majuWaktu(&gs->player);
+                    printf("  [OK] Meminjam '%s' (Hari ke-%d, batas 3 hari). Waktu maju 1 slot.\n",
+                           b->judul, gs->player.hari);
+                    if (gs->mode == MODE_CAMPAIGN) return;
                 }
                 break;
             }
@@ -401,7 +435,8 @@ void menuPerpustakaan(GameState *gs) {
                 } else {
                     gs->player.stats[b->statBonus] += 4;
                     majuWaktu(&gs->player);
-                    printf("  [OK] Membaca '%s' menaikkan stat terkait (+4)!\n", b->judul);
+                    printf("  [OK] Membaca '%s' menaikkan stat terkait (+4)! Slot waktu maju.\n", b->judul);
+                    if (gs->mode == MODE_CAMPAIGN) return;
                 }
                 break;
             }
@@ -471,6 +506,9 @@ void menuKlinik(GameState *gs) {
                         gs->dokterAktif = gs->dokterAktif->next; /* Rotasi circular dokter */
                     }
                     gs->player.stats[STAT_KINDNESS] += 2;
+                    majuWaktu(&gs->player);
+                    printf("  [WAKTU] Pelayanan selesai. Slot waktu bergeser.\n");
+                    if (gs->mode == MODE_CAMPAIGN) return;
                 }
                 break;
             case 4:
@@ -504,8 +542,10 @@ void menuKlinik(GameState *gs) {
                     gs->player.hp = gs->player.maxHp;
                     gs->player.sp = gs->player.maxSp;
                     gs->player.confidantRank[3]++;
+                    majuWaktu(&gs->player);
                     printf("  [OK] Biaya Rp%d. HP & SP kembali penuh! (dr. Sari Rank -> %d)\n",
                            biaya, gs->player.confidantRank[3]);
+                    if (gs->mode == MODE_CAMPAIGN) return;
                 }
                 break;
             }

@@ -28,23 +28,23 @@ const char *deskripsiObjektifSaatIni(const GameState *gs) {
     }
     switch (gs->phase) {
         case PHASE_PKKMB:
-            if (!gs->canonDone[1]) return "Ikuti Canon Event [9]: PKKMB UNS & FATISDA (Hari 1-3) lalu kunjungi Perpustakaan/Kuliah.";
-            return "PKKMB selesai! Tingkatkan stat di Perpus/Kuliah atau tidur di Kost menuju Hari ke-4.";
+            if (!gs->canonDone[1]) return "Pilih [3] Event Cerita untuk mengikuti PKKMB UNS & FATISDA (Hari 1-3).";
+            return "PKKMB selesai! Buka [1] Peta Kentingan atau [2] Aksi Cepat untuk belajar.";
         case PHASE_LEARNING_LABS:
-            if (!gs->canonDone[2]) return "Ikuti Canon Event [9]: Learning Labs BEM di UPT TIK & coba Part-Time Minimarket.";
-            return "Learning Labs beres! Cek Tas/Gudang atau lanjut ke Hari ke-6 (SPECTRA 2026).";
+            if (!gs->canonDone[2]) return "Pilih [3] Event Cerita untuk mengikuti Learning Labs BEM di UPT TIK.";
+            return "Learning Labs beres! Jelajahi kota atau istirahat menuju Hari ke-6.";
         case PHASE_SPECTRA:
-            if (!gs->canonDone[3]) return "Ikuti Canon Event [9]: SPECTRA 2026 (Dinamika SOURCE 26 & Codepedia)!";
-            return "SPECTRA tuntas! Jaga kesehatan di Klinik Pratama atau lanjut ke Hari ke-8.";
+            if (!gs->canonDone[3]) return "Pilih [3] Event Cerita untuk mengikuti SPECTRA 2026!";
+            return "SPECTRA tuntas! Jaga stamina di Klinik atau lanjut ke Hari ke-8.";
         case PHASE_CONSTELLA:
-            if (!gs->canonDone[4]) return "Ikuti Canon Event [9]: Kepanitiaan CONSTELLA 2026 di Aula FMIPA Lt. 5!";
-            return "CONSTELLA sukses! Relaksasi di Velvet Cinema / Kost Musik menuju Hari ke-10.";
+            if (!gs->canonDone[4]) return "Pilih [3] Event Cerita untuk kepanitiaan CONSTELLA 2026 di FMIPA Lt.5!";
+            return "CONSTELLA sukses! Kunjungi Velvet Cinema / Kost Musik menuju Hari ke-10.";
         case PHASE_MAGANG_BEM:
-            if (!gs->canonDone[5]) return "Ikuti Canon Event [9]: Magang BEM FATISDA & latih fokus di Arcade!";
+            if (!gs->canonDone[5]) return "Pilih [3] Event Cerita untuk Magang BEM FATISDA & latihan di Arcade!";
             return "Persiapkan diri menuju Pekan UAS di Hari ke-12!";
         case PHASE_UAS_SPRINT:
-            if (!gs->canonDone[6]) return "Ikuti Canon Event [9]: Final Sprint Proyek C & Pekan UAS Perdana!";
-            return "Semua Canon Event selesai! Evaluasi akhir terbuka saat Hari > 14 atau cek Perkuliahan.";
+            if (!gs->canonDone[6]) return "Pilih [3] Event Cerita untuk Final Sprint Proyek C & Pekan UAS!";
+            return "Semua Canon Event selesai! Selesaikan Hari ke-14 untuk Evaluasi Akhir.";
         default:
             return "Semester 1 tuntas! Nikmati Free Roam di seluruh lokasi Kentingan.";
     }
@@ -78,7 +78,7 @@ void tampilkanPanduanDanPetaMateri(const GameState *gs) {
 
 static void jalankanPKKMB(GameState *gs) {
     int p;
-    cetakDialogVN("Nadia Putri", "Priestess - SOURCE 26",
+    cetakDialogVN("Nadia Putri", "Priestess - Informatika 2026",
                   "Selamat datang di PKKMB UNS & FATISDA ('Nawala Kuswa, Murwa Bawana')! "
                   "Kita tergabung di Gugus 7 Ruby (Fatisdairies). Mau fokus ke penugasan apa dulu?");
     printf("  1. Buat Co-Card 3D & Video Prakasha Diri (+Proficiency +4, +Charm +3)\n");
@@ -126,8 +126,8 @@ static void jalankanLearningLabs(GameState *gs) {
 
 static void jalankanSpectra(GameState *gs) {
     int p;
-    cetakDialogVN("Nadia Putri", "Priestess - SOURCE 26",
-                  "Angkatan kita resmi dinamai SOURCE 26 ('CODE, COMPILE, CONQUER')! "
+    cetakDialogVN("Nadia Putri", "Priestess - Informatika 2026",
+                  "Angkatan Informatika 2026 baru saja membentuk identitasnya (SOURCE 26)! "
                   "Namun di SPECTRA 2026 muncul polemik: rundown tidak transparan & aturan tanpa SK resmi. Sikapmu?");
     printf("  1. [Knowledge >= 12] Susun Kajian Kritis berbasis AD/ART & fakta (+Knowledge +5, +Guts +4)\n");
     printf("  2. Bawa aspirasi melalui forum diplomasi terbuka (+Charm +4, +Kindness +4)\n");
@@ -155,7 +155,7 @@ static void jalankanSpectra(GameState *gs) {
     }
     gs->canonDone[3] = 1;
     majuWaktu(&gs->player);
-    printf("  %s[EVENT SELESAI] SPECTRA 2026 & deklarasi SOURCE 26 tuntas!%s\n",
+    printf("  %s[EVENT SELESAI] SPECTRA 2026 tuntas!%s\n",
            clr(ANSI_GREEN), clr(ANSI_RESET));
 }
 
@@ -286,7 +286,7 @@ void cekEndingCampaign(GameState *gs) {
 
     printf("\n");
     cetakGaris('*', 74);
-    printf("  %sEVALUASI AKHIR SEMESTER 1 — ANGKATAN SOURCE 26 FATISDA UNS%s\n",
+    printf("  %sEVALUASI AKHIR SEMESTER 1 - S1 INFORMATIKA FATISDA UNS%s\n",
            clr(ANSI_YELLOW), clr(ANSI_RESET));
     cetakGaris('*', 74);
     printf("  Nama / NIM       : %s (%s)\n", gs->player.nama, gs->player.nim);
@@ -295,13 +295,13 @@ void cekEndingCampaign(GameState *gs) {
     printf("  Total Social Stat: %d\n", sumStat);
 
     if (ipk >= 3.50 && doneCount >= 5 && sumStat >= 70) {
-        printf("  %s>>> TRUE ENDING: 'SOURCE 26 VISIONARY & CUMLAUDE' <<<%s\n",
+        printf("  %s>>> TRUE ENDING: 'FATISDA VISIONARY & CUMLAUDE' <<<%s\n",
                clr(ANSI_BCYAN), clr(ANSI_RESET));
         printf("  Kamu menyeimbangkan prestasi akademik FATISDA, advokasi angkatan, dan persahabatan!\n");
     } else if (ipk >= 3.00 && doneCount >= 3) {
         printf("  %s>>> GOOD ENDING: 'SURVIVOR SEMESTER 1 KENTINGAN' <<<%s\n",
                clr(ANSI_GREEN), clr(ANSI_RESET));
-        printf("  Semester pertama berhasil dilewati dengan baik bersama teman-teman SOURCE 26!\n");
+        printf("  Semester pertama berhasil dilewati dengan baik bersama teman-teman Informatika UNS!\n");
     } else {
         printf("  %s>>> CRUNCH ENDING: 'PEJUANG DEADLINE LAST-MINUTE' <<<%s\n",
                clr(ANSI_YELLOW), clr(ANSI_RESET));

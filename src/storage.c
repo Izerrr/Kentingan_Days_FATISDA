@@ -206,7 +206,7 @@ void seedDataAwal(GameState *gs) {
     gs->katalog[1] = (Produk){2, "Es Kopi Kentingan", 10000, 20, 10, 20, 0};
     gs->katalog[2] = (Produk){3, "Nasi Ayam Geprek Ngoresan", 18000, 12, 45, 10, 0};
     gs->katalog[3] = (Produk){4, "SP Recovery Drink", 30000, 8, 20, 35, 0};
-    gs->katalog[4] = (Produk){5, "Keychain SOURCE 26 (Hadiah)", 25000, 10, 0, 0, 1};
+    gs->katalog[4] = (Produk){5, "Keychain FATISDA UNS (Hadiah)", 25000, 10, 0, 0, 1};
     gs->katalog[5] = (Produk){6, "Buket Bunga Solo (Hadiah)", 35000, 6, 0, 0, 1};
 
     /* 3. Gudang & Tas Awal (Nested Struct) */
@@ -247,7 +247,7 @@ void seedDataAwal(GameState *gs) {
     gs->jumlahMhs = 3;
     strncpy(gs->namaMhs[0], gs->player.nama, MAX_STR - 1);
     gs->namaMhs[0][MAX_STR - 1] = '\0';
-    strcpy(gs->namaMhs[1], "Nadia Putri (SOURCE 26)");
+    strcpy(gs->namaMhs[1], "Nadia Putri (Informatika)");
     strcpy(gs->namaMhs[2], "Raka Mahendra (Aslab)");
 
     /* Matkul: 0=Konsep Pemrograman, 1=Sistem Digital, 2=Statistika Probabilitas, 3=Kalkulus */

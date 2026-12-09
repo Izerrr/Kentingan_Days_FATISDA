@@ -146,7 +146,7 @@ const char *namaFaseCanon(CanonPhase ph) {
     switch (ph) {
         case PHASE_PKKMB:         return "Arc 1: PKKMB UNS & FATISDA";
         case PHASE_LEARNING_LABS: return "Arc 2: Learning Labs BEM";
-        case PHASE_SPECTRA:       return "Arc 3: SPECTRA & SOURCE 26";
+        case PHASE_SPECTRA:       return "Arc 3: SPECTRA 2026";
         case PHASE_CONSTELLA:     return "Arc 4: CONSTELLA 2026";
         case PHASE_MAGANG_BEM:    return "Arc 5: Magang BEM FATISDA";
         case PHASE_UAS_SPRINT:    return "Arc 6: Proyek Akhir & Pekan UAS";
@@ -205,4 +205,30 @@ void majuWaktu(Player *p) {
         p->hari++;
         p->cuaca = (Cuaca)((p->hari * 3 + 1) % 3);
     }
+}
+
+int isAkhirPekan(int hari) {
+    int mod = hari % 7;
+    return (mod == 6 || mod == 0); /* 6 = Sabtu, 0 = Minggu */
+}
+
+int isKampusBuka(const GameState *gs) {
+    if (isAkhirPekan(gs->player.hari)) {
+        return 0; /* Sabtu & Minggu gedung perkuliahan tutup */
+    }
+    if (gs->player.slot == SLOT_MALAM) {
+        return 0; /* Kuliah reguler tutup malam hari */
+    }
+    return 1;
+}
+
+int isPerpusBuka(const GameState *gs) {
+    int mod = gs->player.hari % 7;
+    if (mod == 0) {
+        return 0; /* Minggu tutup */
+    }
+    if (mod == 6) {
+        return (gs->player.slot == SLOT_PAGI); /* Sabtu jam terbatas: Pagi saja */
+    }
+    return (gs->player.slot != SLOT_MALAM); /* Senin-Jumat: Pagi & Sore */
 }
